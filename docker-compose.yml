@@ -1,0 +1,37 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: psis_pg
+    environment:
+      POSTGRES_DB: tpsis
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: a.123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./psis-inscripciones-backend        # <-- CAMBIA a tu carpeta real del backend
+      dockerfile: Dockerfile
+    container_name: psis_api
+    env_file:
+      - ./psis-inscripciones-backend/.env          # <-- CAMBIA si lo tienes en otro lugar
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./psis-inscripciones-frontend       # <-- CAMBIA a tu carpeta real del frontend
+      dockerfile: Dockerfile
+    container_name: psis_web
+    ports:
+      - "4200:80"
+
+volumes:
+  pgdata:
